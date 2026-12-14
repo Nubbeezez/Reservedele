@@ -105,6 +105,8 @@ pre{white-space:pre-wrap;background:var(--card);border-radius:10px;padding:12px;
 .steps{margin:6px 0 4px;padding-left:20px;color:var(--mute);font-size:14px}
 .mbtn{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--card);border:1.5px solid var(--line);margin-top:8px;text-align:left}
 .mbtn.done{border-color:var(--ok);color:var(--ok)}
+.msize{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.msize.over{color:var(--bad)}
 .tog{display:flex;gap:12px;align-items:center;font-weight:600;margin:16px 0}
 .tog input{width:24px;height:24px;flex:none}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#101418;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;z-index:10;max-width:90vw;text-align:center}
@@ -156,8 +158,9 @@ async function shrink(file){
   }catch(e){return file}
 }
 
-function shotsHTML(m,kind,label,sub){
-  const arr=m[kind];
+const KIND={plate:['Mærkeplade','Tag billede'],parts:['Reservedel','Billede af del']};
+function shotsHTML(m,kind){
+  const arr=m[kind],[label,sub]=KIND[kind];
   return arr.map((b,i)=>`<div class="shot"><img src="${b.url}" alt="${label} ${i+1}"><button data-rm="${m.id}|${kind}|${i}" aria-label="Fjern billede">✕</button></div>`).join('')+
   `<label class="add"><input type="file" accept="image/*" multiple data-up="${m.id}|${kind}"><span><b>＋</b>${sub}</span></label>`;
 }
@@ -169,17 +172,49 @@ function render(){
     <label for="n${m.id}">Møbel / placering <span style="font-weight:400;color:var(--mute)">(valgfri)</span></label>
     <input id="n${m.id}" data-f="${m.id}|navn" value="${esc(m.navn)}" placeholder="fx Frost 2, kølereol mejeri">
     <label>Mærkeplade</label>
-    <div class="shots">${shotsHTML(m,'plate','Mærkeplade','Tag billede')}</div>
+    <div class="shots" id="s${m.id}plate">${shotsHTML(m,'plate')}</div>
     <label>Det der skal bestilles</label>
-    <div class="shots">${shotsHTML(m,'parts','Reservedel','Billede af del')}</div>
+    <div class="shots" id="s${m.id}parts">${shotsHTML(m,'parts')}</div>
     <label for="t${m.id}">Beskrivelse</label>
     <textarea id="t${m.id}" data-f="${m.id}|txt" placeholder="fx 2 stk. ventilatormotor, 1 stk. dørpakning til venstre dør">${esc(m.txt)}</textarea>
   </article>`).join('');
 }
 const find=id=>mobs.find(m=>m.id==id);
 
-/* any change to the order makes earlier "✓ Delt" marks stale */
-document.addEventListener('input',e=>{if(e.target.closest('main,.sag'))sent.clear()});
+/* only redraw one photo grid, so a field being typed in keeps focus and keyboard */
+function renderShots(m,kind){const el=$(`s${m.id}${kind}`);if(el)el.innerHTML=shotsHTML(m,kind)}
+
+/* ---- draft (IndexedDB): survives reloads, cleared by "Ny" ---- */
+let dbP=null;
+function idb(mode,fn){
+  dbP=dbP||new Promise((res,rej)=>{const r=indexedDB.open('reservedele',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  return dbP.then(d=>new Promise((res,rej)=>{const tx=d.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q.result);tx.onerror=tx.onabort=()=>rej(tx.error)}));
+}
+let saveT=0,warned=false,ready=false;
+function saveDraft(){
+  clearTimeout(saveT);saveT=0;if(!ready)return;
+  const d={sagnr:$('sagnr').value,kunde:$('kunde').value,mobs:mobs.map(m=>({id:m.id,navn:m.navn,txt:m.txt,plate:m.plate.map(b=>b.blob),parts:m.parts.map(b=>b.blob)}))};
+  idb('readwrite',s=>s.put(d,'draft')).catch(()=>{if(!warned){warned=true;toast('Kladden kunne ikke gemmes på telefonen')}});
+}
+function clearDraft(){clearTimeout(saveT);idb('readwrite',s=>s.delete('draft')).catch(()=>{})}
+async function loadDraft(){
+  let d;try{d=await idb('readonly',s=>s.get('draft'))}catch(e){}
+  ready=true;
+  if(!d||!d.mobs||!d.mobs.length)return;
+  if(touched){saveDraft();return} /* user already started before the draft loaded */
+  const has=d.sagnr||d.kunde||d.mobs.some(m=>m.navn||m.txt||m.plate.length||m.parts.length);if(!has)return;
+  const wrap=b=>({blob:b,url:URL.createObjectURL(b)});
+  mobs=d.mobs.map(m=>({id:m.id,navn:m.navn||'',txt:m.txt||'',plate:m.plate.map(wrap),parts:m.parts.map(wrap)}));
+  uid=Math.max(...mobs.map(m=>m.id));$('sagnr').value=d.sagnr||'';$('kunde').value=d.kunde||'';
+  render();toast('Din bestilling er gendannet');
+}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* any change: earlier "✓ Delt" marks are stale, and the draft is saved */
+let touched=false;
+function changed(now){touched=true;sent.clear();clearTimeout(saveT);if(now)saveDraft();else saveT=setTimeout(saveDraft,500)}
+document.addEventListener('input',e=>{if(e.target.closest('main,.sag'))changed()});
+addEventListener('pagehide',()=>{if(saveT)saveDraft()});
 $('list').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const[id,k]=f.split('|');find(id)[k]=e.target.value});
 let busy=0;
 $('list').addEventListener('change',async e=>{
@@ -192,16 +227,16 @@ $('list').addEventListener('change',async e=>{
       lbl.innerHTML=`<b>↻</b>Behandler${fs.length>1?` ${n+1}/${fs.length}`:'…'}`;
       const b=await shrink(f);m[kind].push({blob:b,url:URL.createObjectURL(b)});
     }
-  }finally{busy--;sent.clear();render()}
+  }finally{busy--;renderShots(m,kind);changed(true)}
 });
 $('list').addEventListener('click',e=>{
   const rm=e.target.dataset.rm,del=e.target.dataset.del;
-  if(rm){e.preventDefault();const[id,kind,i]=rm.split('|');const m=find(id);URL.revokeObjectURL(m[kind][i].url);m[kind].splice(i,1);sent.clear();render()}
-  if(del){ask('Fjern møbel?','Billeder og tekst for dette møbel slettes.',()=>{const m=find(del);[...m.plate,...m.parts].forEach(b=>URL.revokeObjectURL(b.url));mobs=mobs.filter(m=>m.id!=del);sent.clear();render()})}
+  if(rm){e.preventDefault();const[id,kind,i]=rm.split('|');const m=find(id);URL.revokeObjectURL(m[kind][i].url);m[kind].splice(i,1);renderShots(m,kind);changed(true)}
+  if(del){ask('Fjern møbel?','Billeder og tekst for dette møbel slettes.',()=>{const m=find(del);[...m.plate,...m.parts].forEach(b=>URL.revokeObjectURL(b.url));mobs=mobs.filter(m=>m.id!=del);render();changed(true)})}
 });
-$('addMob').onclick=()=>{mobs.push(newMob());sent.clear();render();setTimeout(()=>document.querySelectorAll('.mob')[mobs.length-1].scrollIntoView({behavior:'smooth'}),50)};
+$('addMob').onclick=()=>{mobs.push(newMob());render();changed(true);setTimeout(()=>document.querySelectorAll('.mob')[mobs.length-1].scrollIntoView({behavior:'smooth'}),50)};
 $('newOrder').onclick=()=>ask('Start ny bestilling?','Sagsnummer, kunde og alle billeder ryddes.',reset);
-function reset(){mobs.forEach(m=>[...m.plate,...m.parts].forEach(b=>URL.revokeObjectURL(b.url)));mobs=[newMob()];$('sagnr').value='';$('kunde').value='';sent.clear();render();scrollTo(0,0)}
+function reset(){mobs.forEach(m=>[...m.plate,...m.parts].forEach(b=>URL.revokeObjectURL(b.url)));mobs=[newMob()];$('sagnr').value='';$('kunde').value='';sent.clear();clearDraft();render();scrollTo(0,0)}
 
 /* ---- mail ---- */
 const clean=s=>s.replace(/[^\p{L}\p{N}_-]+/gu,'_').replace(/^_+|_+$/g,'');
@@ -234,8 +269,12 @@ const canFiles=()=>{try{return !!navigator.canShare&&navigator.canShare({files:[
 function copyBtn(v){return `<button class="cp" data-copy="${esc(v)}">Kopiér</button>`}
 function packView(list,idxs,label){
   const s=subject(idxs[0]+1,cfg.split?mobs.length:1),b=body(list,idxs),f=files(list,idxs);
-  return {s,b,f,label};
+  return {s,b,f,label,size:f.reduce((a,x)=>a+x.size,0)};
 }
+/* attachments grow ~1/3 when mailed; many servers stop at 20–25 MB */
+const BIG=15*1024*1024;
+const mb=n=>(n/1048576).toFixed(1).replace('.',',')+' MB';
+const pics=p=>p.f.length?`${p.f.length} billede${p.f.length===1?'':'r'} · ${mb(p.size)}`:'Ingen billeder';
 let packs=[];
 function openSend(){
   if(busy){toast('Vent et øjeblik – billederne behandles');return}
@@ -247,11 +286,12 @@ function openSend(){
   h+=`<div class="kv"><div><small>Til</small>${esc(cfg.to)}</div>${copyBtn(cfg.to)}</div>`;
   if(packs.length===1){
     h+=`<div class="kv"><div><small>Emne</small>${esc(p.s)}</div>${copyBtn(p.s)}</div>
-    <pre>${esc(p.b)}</pre><p class="hint">${p.f.length} billede${p.f.length===1?'':'r'} vedhæftes.</p>`;
+    <pre>${esc(p.b)}</pre><p class="hint">${p.f.length?pics(p)+' vedhæftes.':'Ingen billeder vedhæftet.'}</p>`;
   }else{h+=`<p class="hint">Én mail pr. møbel. Tryk på dem en ad gangen.</p>`}
+  if(packs.some(p=>p.size>BIG))h+=`<p class="err">${packs.length>1?'En af mailene':'Mailen'} er meget stor og kan blive afvist af mailserveren. ${cfg.split||mobs.length<2?'Fjern nogle billeder':'Slå "Én mail pr. møbel" til under ⚙, eller fjern nogle billeder'}.</p>`;
   if(share){
     h+=`<ol class="steps"><li>Tryk på knappen og vælg <b>Outlook</b> (mailadressen kopieres automatisk)</li><li>Tryk i "Til" → <b>Indsæt</b></li><li>Tjek emnet og send</li></ol>`;
-    h+=packs.map((p,i)=>packs.length===1?`<button class="big" data-share="0">Åbn i Outlook med billeder</button>`:`<button class="mbtn ${sent.has(i)?'done':''}" data-share="${i}"><span>${esc(p.label)}</span><span>${sent.has(i)?'✓ Delt':'Del →'}</span></button>`).join('');
+    h+=packs.map((p,i)=>packs.length===1?`<button class="big" data-share="0">Åbn i Outlook med billeder</button>`:`<button class="mbtn ${sent.has(i)?'done':''}" data-share="${i}"><span>${esc(p.label)}<small class="msize${p.size>BIG?' over':''}">${pics(p)}</small></span><span>${sent.has(i)?'✓ Delt':'Del →'}</span></button>`).join('');
   }else{
     h+=`<p class="err">Denne browser kan ikke dele billeder direkte. Mailen åbnes uden billeder – gem billederne og vedhæft dem selv.</p>`;
     h+=packs.map((p,i)=>`<a class="big" style="display:grid;place-items:center;text-decoration:none" href="mailto:${encodeURIComponent(cfg.to)}?subject=${encodeURIComponent(p.s)}&body=${encodeURIComponent(p.b)}">Åbn mail${packs.length>1?' – '+esc(p.label):''}</a>`).join('');
@@ -282,7 +322,7 @@ $('closeSet').onclick=()=>hide('setDlg');
 $('saveSet').onclick=()=>{cfg.to=$('sTo').value.trim()||DEF.to;cfg.sig=$('sSig').value;cfg.split=$('sSplit').checked;try{localStorage.setItem('rd_cfg',JSON.stringify(cfg))}catch(e){}paintTo();hide('setDlg');toast('Gemt')};
 document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.classList.add('hide')}));
 
-mobs=[newMob()];render();paintTo();
+mobs=[newMob()];render();paintTo();loadDraft();
 if(!cfg.sig.trim())setTimeout(()=>{$('openSet').click()},400);
 }
 </script>
