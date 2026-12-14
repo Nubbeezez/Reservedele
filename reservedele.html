@@ -95,6 +95,8 @@ h1 span{display:block;font-size:14px;font-weight:600;color:#9aa4ae;margin-top:6p
 .cp{background:var(--card);border:1.5px solid var(--line);font-size:14px}
 pre{white-space:pre-wrap;background:var(--card);border-radius:10px;padding:12px;font:14px/1.45 Manrope,sans-serif;margin:8px 0;max-height:200px;overflow:auto}
 .big{width:100%;background:#101418;color:#fff;min-height:54px;font-size:17px;margin-top:10px}
+:root[data-theme=dark] .big{background:var(--y);color:#101418}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big{background:var(--y);color:#101418}}
 .sec{width:100%;background:var(--card);border:1.5px solid var(--line);margin-top:8px}
 .err{color:var(--bad);font-weight:700}
 .steps{margin:6px 0 4px;padding-left:20px;color:var(--mute);font-size:14px}
@@ -234,7 +236,7 @@ function openSend(){
     <pre>${esc(p.b)}</pre><p class="hint">${p.f.length} billede${p.f.length===1?'':'r'} vedhæftes.</p>`;
   }else{h+=`<p class="hint">Én mail pr. møbel. Tryk på dem en ad gangen.</p>`}
   if(share){
-    h+=`<ol class="steps"><li>Tryk Kopiér ved "Til"</li><li>Tryk på knappen og vælg <b>Outlook</b></li><li>Indsæt modtager, tjek emne og send</li></ol>`;
+    h+=`<ol class="steps"><li>Tryk på knappen og vælg <b>Outlook</b> (mailadressen kopieres automatisk)</li><li>Tryk i "Til" → <b>Indsæt</b></li><li>Tjek emnet og send</li></ol>`;
     h+=packs.map((p,i)=>packs.length===1?`<button class="big" data-share="0">Åbn i Outlook med billeder</button>`:`<button class="mbtn ${sent.has(i)?'done':''}" data-share="${i}"><span>${esc(p.label)}</span><span>${sent.has(i)?'✓ Delt':'Del →'}</span></button>`).join('');
   }else{
     h+=`<p class="err">Denne browser kan ikke dele billeder direkte. Mailen åbnes uden billeder – gem billederne og vedhæft dem selv.</p>`;
@@ -251,7 +253,8 @@ $('sendBody').addEventListener('click',async e=>{
   if(t.dataset.copy!==undefined){try{await navigator.clipboard.writeText(t.dataset.copy);toast('Kopieret')}catch(err){toast('Kunne ikke kopiere – markér teksten')}return}
   if(t.dataset.share!==undefined){
     const i=+t.dataset.share,p=packs[i];
-    try{await navigator.share({files:p.f,title:p.s,text:p.b});sent.add(i);if(packs.length>1)openSend();else toast('Delt')}
+    try{navigator.clipboard.writeText(cfg.to).catch(()=>{})}catch(err){}
+    try{await navigator.share({files:p.f,title:p.s,text:p.s+'\n\n'+p.b});sent.add(i);if(packs.length>1)openSend();else toast('Delt')}
     catch(err){if(err.name!=='AbortError')toast('Deling fejlede: '+err.message)}
     return;
   }
