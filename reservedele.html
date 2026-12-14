@@ -63,6 +63,9 @@ h1 span{display:block;font-size:14px;font-weight:600;color:#9aa4ae;margin-top:6p
 .add{aspect-ratio:1;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:13px;color:var(--mute);cursor:pointer;padding:6px;line-height:1.3}
 .add b{display:block;font-size:26px;color:var(--ink)}
 .add input{display:none}
+.add.busy{pointer-events:none;border-style:solid;color:var(--ink)}
+.add.busy b{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .plus{width:100%;background:transparent;border:2px dashed var(--ink);margin:4px 0 20px;font-size:17px}
 .hint{color:var(--mute);font-size:13px;margin:4px 0 0}
 </style>
@@ -175,18 +178,28 @@ function render(){
 }
 const find=id=>mobs.find(m=>m.id==id);
 
+/* any change to the order makes earlier "✓ Delt" marks stale */
+document.addEventListener('input',e=>{if(e.target.closest('main,.sag'))sent.clear()});
 $('list').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const[id,k]=f.split('|');find(id)[k]=e.target.value});
+let busy=0;
 $('list').addEventListener('change',async e=>{
   const u=e.target.dataset.up;if(!u)return;const[id,kind]=u.split('|');const m=find(id);
-  for(const f of e.target.files){const b=await shrink(f);m[kind].push({blob:b,url:URL.createObjectURL(b)})}
-  sent.clear();render();
+  const fs=[...e.target.files];if(!fs.length)return;
+  const tile=e.target.closest('.add'),lbl=tile.querySelector('span');
+  tile.classList.add('busy');busy++;
+  try{
+    for(const[n,f]of fs.entries()){
+      lbl.innerHTML=`<b>↻</b>Behandler${fs.length>1?` ${n+1}/${fs.length}`:'…'}`;
+      const b=await shrink(f);m[kind].push({blob:b,url:URL.createObjectURL(b)});
+    }
+  }finally{busy--;sent.clear();render()}
 });
 $('list').addEventListener('click',e=>{
   const rm=e.target.dataset.rm,del=e.target.dataset.del;
-  if(rm){e.preventDefault();const[id,kind,i]=rm.split('|');const m=find(id);URL.revokeObjectURL(m[kind][i].url);m[kind].splice(i,1);render()}
-  if(del){ask('Fjern møbel?','Billeder og tekst for dette møbel slettes.',()=>{mobs=mobs.filter(m=>m.id!=del);render()})}
+  if(rm){e.preventDefault();const[id,kind,i]=rm.split('|');const m=find(id);URL.revokeObjectURL(m[kind][i].url);m[kind].splice(i,1);sent.clear();render()}
+  if(del){ask('Fjern møbel?','Billeder og tekst for dette møbel slettes.',()=>{const m=find(del);[...m.plate,...m.parts].forEach(b=>URL.revokeObjectURL(b.url));mobs=mobs.filter(m=>m.id!=del);sent.clear();render()})}
 });
-$('addMob').onclick=()=>{mobs.push(newMob());render();setTimeout(()=>document.querySelectorAll('.mob')[mobs.length-1].scrollIntoView({behavior:'smooth'}),50)};
+$('addMob').onclick=()=>{mobs.push(newMob());sent.clear();render();setTimeout(()=>document.querySelectorAll('.mob')[mobs.length-1].scrollIntoView({behavior:'smooth'}),50)};
 $('newOrder').onclick=()=>ask('Start ny bestilling?','Sagsnummer, kunde og alle billeder ryddes.',reset);
 function reset(){mobs.forEach(m=>[...m.plate,...m.parts].forEach(b=>URL.revokeObjectURL(b.url)));mobs=[newMob()];$('sagnr').value='';$('kunde').value='';sent.clear();render();scrollTo(0,0)}
 
@@ -225,6 +238,7 @@ function packView(list,idxs,label){
 }
 let packs=[];
 function openSend(){
+  if(busy){toast('Vent et øjeblik – billederne behandles');return}
   const miss=check();
   packs=cfg.split&&mobs.length>1?mobs.map((m,i)=>packView([m],[i],`Møbel ${i+1}${m.navn.trim()?' – '+m.navn.trim():''}`)):[packView(mobs,mobs.map((_,i)=>i),'Hele bestillingen')];
   const p=packs[0],share=canFiles();
@@ -258,7 +272,7 @@ $('sendBody').addEventListener('click',async e=>{
     catch(err){if(err.name!=='AbortError')toast('Deling fejlede: '+err.message)}
     return;
   }
-  if(t.dataset.save){packs.flatMap(p=>p.f).forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()},i*300))}
+  if(t.dataset.save){packs.flatMap(p=>p.f).forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)},i*300))}
 });
 
 /* ---- settings ---- */
