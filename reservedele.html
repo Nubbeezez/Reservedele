@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101418">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reservedele">
+<title>Reservedele</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6570,#9aa4ae);--line:light-dark(#dfe3e7,#2a323a);--card:light-dark(#f4f6f8,#182027);--y:#ffd84a;--ok:#1f8a4c;--bad:#c1121f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit;color:inherit}
+input,textarea{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--y);outline-offset:1px;border-color:var(--ink)}
+textarea{min-height:88px;resize:vertical}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:10px 16px;font-weight:700}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#101418;color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 22px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:800}
+h1 span{display:block;font-size:14px;font-weight:600;color:#9aa4ae;margin-top:6px}
+.gear{background:#232c34;color:#fff;width:44px;padding:0;font-size:20px}
+</style>
+<header><div class="wrap">
+  <h1>Reservedele<span id="toLine">Til: spareparts@epta-denmark.com</span></h1>
+  <button class="gear" id="openSet" aria-label="Indstillinger">⚙</button>
+</div></header>
+
+<style>
+.sag{background:var(--y);color:#101418;padding:6px 0 20px}
+.sag label{color:#101418}
+.sag input{background:#fff;color:#101418;border-color:#101418}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+</style>
+<section class="sag"><div class="wrap">
+  <div class="row">
+    <div><label for="sagnr">Sagsnummer</label><input id="sagnr" inputmode="numeric" autocomplete="off" placeholder="fx 248113"></div>
+    <div><label for="kunde">Kunde / butik</label><input id="kunde" autocomplete="off" placeholder="fx Meny Holte"></div>
+  </div>
+</div></section>
+
+<style>
+.mob{border:1.5px solid var(--line);border-radius:14px;margin:18px 0;padding:4px 16px 16px;background:var(--card)}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.mhead h2{font-size:20px;margin:0;font-weight:800}
+.del{background:transparent;color:var(--bad);font-weight:600;padding:8px 10px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.shot{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#0002}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot button{position:absolute;top:4px;right:4px;min-height:32px;width:32px;padding:0;border-radius:50%;background:#101418d9;color:#fff}
+.add{aspect-ratio:1;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:13px;color:var(--mute);cursor:pointer;padding:6px;line-height:1.3}
+.add b{display:block;font-size:26px;color:var(--ink)}
+.add input{display:none}
+.plus{width:100%;background:transparent;border:2px dashed var(--ink);margin:4px 0 20px;font-size:17px}
+.hint{color:var(--mute);font-size:13px;margin:4px 0 0}
+</style>
+<main class="wrap">
+  <div id="list"></div>
+  <button class="plus" id="addMob">+ Tilføj møbel</button>
+  <p class="hint">Billeder skaleres ned automatisk, så mailen ikke bliver for stor. Intet gemmes eller sendes nogen steder hen, før du selv trykker Send.</p>
+</main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1.5px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.bar .wrap{display:flex;gap:10px}
+.send{flex:1;background:#101418;color:#fff;font-size:18px;min-height:54px}
+:root[data-theme=dark] .send{background:var(--y);color:#101418}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .send{background:var(--y);color:#101418}}
+.reset{background:var(--card);border:1.5px solid var(--line)}
+</style>
+<div class="bar"><div class="wrap">
+  <button class="reset" id="newOrder">Ny</button>
+  <button class="send" id="send">Send som mail</button>
+</div></div>
+
+<style>
+.dlg{position:fixed;inset:0;background:#000a;display:grid;align-items:end;z-index:9}
+.sheet{background:var(--bg);border-radius:18px 18px 0 0;max-height:92vh;overflow:auto;padding:20px 0 calc(20px + env(safe-area-inset-bottom))}
+.sheet h3{font-size:24px;margin:0 0 6px;font-weight:800}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px;margin:8px 0}
+.kv small{display:block;color:var(--mute);font-size:12px;font-weight:700}
+.kv div{overflow-wrap:anywhere;font-weight:600}
+.cp{background:var(--card);border:1.5px solid var(--line);font-size:14px}
+pre{white-space:pre-wrap;background:var(--card);border-radius:10px;padding:12px;font:14px/1.45 Manrope,sans-serif;margin:8px 0;max-height:200px;overflow:auto}
+.big{width:100%;background:#101418;color:#fff;min-height:54px;font-size:17px;margin-top:10px}
+.sec{width:100%;background:var(--card);border:1.5px solid var(--line);margin-top:8px}
+.err{color:var(--bad);font-weight:700}
+.steps{margin:6px 0 4px;padding-left:20px;color:var(--mute);font-size:14px}
+.mbtn{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--card);border:1.5px solid var(--line);margin-top:8px;text-align:left}
+.mbtn.done{border-color:var(--ok);color:var(--ok)}
+.tog{display:flex;gap:12px;align-items:center;font-weight:600;margin:16px 0}
+.tog input{width:24px;height:24px;flex:none}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#101418;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;z-index:10;max-width:90vw;text-align:center}
+</style>
+
+<div class="dlg hide" id="sendDlg"><div class="sheet"><div class="wrap" id="sendBody"></div></div></div>
+
+<div class="dlg hide" id="setDlg"><div class="sheet"><div class="wrap">
+  <h3>Indstillinger</h3>
+  <p class="hint">Gemmes kun på denne telefon.</p>
+  <label for="sTo">Send til</label><input id="sTo" type="email" autocomplete="off">
+  <label for="sSig">Din signatur</label><textarea id="sSig" placeholder="Med venlig hilsen&#10;Navn&#10;Servicetekniker, EPTA Denmark&#10;Tlf. ..."></textarea>
+  <label class="tog"><input type="checkbox" id="sSplit"> Én mail pr. møbel</label>
+  <button class="big" id="saveSet">Gem</button>
+  <button class="sec" id="closeSet">Luk</button>
+</div></div></div>
+
+<div class="dlg hide" id="askDlg"><div class="sheet"><div class="wrap">
+  <h3 id="askT"></h3><p class="hint" id="askP"></p>
+  <button class="big" id="askYes">Ja</button><button class="sec" id="askNo">Annullér</button>
+</div></div></div>
+
+<div class="toast hide" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={to:'spareparts@epta-denmark.com',sig:'',split:false};
+let cfg=Object.assign({},DEF);
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('rd_cfg')||'{}'))}catch(e){}
+let mobs=[];let uid=0;let sent=new Set();
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const el=$('toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hide'),2600)};
+const show=id=>$(id).classList.remove('hide');const hide=id=>$(id).classList.add('hide');
+
+function ask(t,p,fn){$('askT').textContent=t;$('askP').textContent=p;show('askDlg');$('askYes').onclick=()=>{hide('askDlg');fn()};$('askNo').onclick=()=>hide('askDlg')}
+
+function newMob(){return{id:++uid,navn:'',plate:[],parts:[],txt:''}}
+
+async function shrink(file){
+  try{
+    const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+    const max=1600,sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.8));
+    return blob||file;
+  }catch(e){return file}
+}
+
+function shotsHTML(m,kind,label,sub){
+  const arr=m[kind];
+  return arr.map((b,i)=>`<div class="shot"><img src="${b.url}" alt="${label} ${i+1}"><button data-rm="${m.id}|${kind}|${i}" aria-label="Fjern billede">✕</button></div>`).join('')+
+  `<label class="add"><input type="file" accept="image/*" multiple data-up="${m.id}|${kind}"><span><b>＋</b>${sub}</span></label>`;
+}
+
+function render(){
+  $('list').innerHTML=mobs.map((m,i)=>`
+  <article class="mob">
+    <div class="mhead"><h2>Møbel ${i+1}</h2>${mobs.length>1?`<button class="del" data-del="${m.id}">Fjern</button>`:''}</div>
+    <label for="n${m.id}">Møbel / placering <span style="font-weight:400;color:var(--mute)">(valgfri)</span></label>
+    <input id="n${m.id}" data-f="${m.id}|navn" value="${esc(m.navn)}" placeholder="fx Frost 2, kølereol mejeri">
+    <label>Mærkeplade</label>
+    <div class="shots">${shotsHTML(m,'plate','Mærkeplade','Tag billede')}</div>
+    <label>Det der skal bestilles</label>
+    <div class="shots">${shotsHTML(m,'parts','Reservedel','Billede af del')}</div>
+    <label for="t${m.id}">Beskrivelse</label>
+    <textarea id="t${m.id}" data-f="${m.id}|txt" placeholder="fx 2 stk. ventilatormotor, 1 stk. dørpakning til venstre dør">${esc(m.txt)}</textarea>
+  </article>`).join('');
+}
+const find=id=>mobs.find(m=>m.id==id);
+
+$('list').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const[id,k]=f.split('|');find(id)[k]=e.target.value});
+$('list').addEventListener('change',async e=>{
+  const u=e.target.dataset.up;if(!u)return;const[id,kind]=u.split('|');const m=find(id);
+  for(const f of e.target.files){const b=await shrink(f);m[kind].push({blob:b,url:URL.createObjectURL(b)})}
+  sent.clear();render();
+});
+$('list').addEventListener('click',e=>{
+  const rm=e.target.dataset.rm,del=e.target.dataset.del;
+  if(rm){e.preventDefault();const[id,kind,i]=rm.split('|');const m=find(id);URL.revokeObjectURL(m[kind][i].url);m[kind].splice(i,1);render()}
+  if(del){ask('Fjern møbel?','Billeder og tekst for dette møbel slettes.',()=>{mobs=mobs.filter(m=>m.id!=del);render()})}
+});
+$('addMob').onclick=()=>{mobs.push(newMob());render();setTimeout(()=>document.querySelectorAll('.mob')[mobs.length-1].scrollIntoView({behavior:'smooth'}),50)};
+$('newOrder').onclick=()=>ask('Start ny bestilling?','Sagsnummer, kunde og alle billeder ryddes.',reset);
+function reset(){mobs.forEach(m=>[...m.plate,...m.parts].forEach(b=>URL.revokeObjectURL(b.url)));mobs=[newMob()];$('sagnr').value='';$('kunde').value='';sent.clear();render();scrollTo(0,0)}
+
+/* ---- mail ---- */
+const clean=s=>s.replace(/[^\p{L}\p{N}_-]+/gu,'_').replace(/^_+|_+$/g,'');
+const subject=(n,tot)=>[$('sagnr').value.trim(),$('kunde').value.trim()].filter(Boolean).join(' ')+(tot>1?` (møbel ${n}/${tot})`:'');
+function mobText(m,i,showNo){
+  const head=showNo?`Møbel ${i+1}${m.navn.trim()?' – '+m.navn.trim():''}:`:(m.navn.trim()?`Møbel: ${m.navn.trim()}`:'');
+  return [head,m.txt.trim()||'(se billede)'].filter(Boolean).join('\n');
+}
+function body(list,idxs){
+  const sag=$('sagnr').value.trim(),k=$('kunde').value.trim();
+  const intro=`Hej\n\nJeg vil gerne bestille følgende${sag?' til sag '+sag:''}${k?' – '+k:''}:`;
+  const parts=list.map((m,j)=>mobText(m,idxs[j],list.length>1||mobs.length>1&&!cfg.split)).join('\n\n');
+  const sig=cfg.sig.trim()||'Med venlig hilsen';
+  return `${intro}\n\n${parts}\n\nBilleder af mærkeplade og reservedele er vedhæftet.\n\n${sig}`;
+}
+function files(list,idxs){
+  const sag=clean($('sagnr').value.trim()||'sag');const out=[];
+  list.forEach((m,j)=>{const n=idxs[j]+1;
+    m.plate.forEach((b,i)=>out.push(new File([b.blob],`${sag}_mobel${n}_maerkeplade${m.plate.length>1?'_'+(i+1):''}.jpg`,{type:'image/jpeg'})));
+    m.parts.forEach((b,i)=>out.push(new File([b.blob],`${sag}_mobel${n}_del${i+1}.jpg`,{type:'image/jpeg'})));
+  });return out;
+}
+function check(){
+  const p=[];if(!$('sagnr').value.trim())p.push('sagsnummer');if(!$('kunde').value.trim())p.push('kunde');
+  mobs.forEach((m,i)=>{if(!m.plate.length)p.push(`mærkeplade på møbel ${i+1}`);if(!m.parts.length&&!m.txt.trim())p.push(`hvad der skal bestilles på møbel ${i+1}`)});
+  return p;
+}
+const canFiles=()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]})}catch(e){return false}};
+
+function copyBtn(v){return `<button class="cp" data-copy="${esc(v)}">Kopiér</button>`}
+function packView(list,idxs,label){
+  const s=subject(idxs[0]+1,cfg.split?mobs.length:1),b=body(list,idxs),f=files(list,idxs);
+  return {s,b,f,label};
+}
+let packs=[];
+function openSend(){
+  const miss=check();
+  packs=cfg.split&&mobs.length>1?mobs.map((m,i)=>packView([m],[i],`Møbel ${i+1}${m.navn.trim()?' – '+m.navn.trim():''}`)):[packView(mobs,mobs.map((_,i)=>i),'Hele bestillingen')];
+  const p=packs[0],share=canFiles();
+  let h=`<h3>Klar til at sende</h3>`;
+  if(miss.length)h+=`<p class="err">Mangler: ${esc(miss.join(', '))}. Du kan godt sende alligevel.</p>`;
+  h+=`<div class="kv"><div><small>Til</small>${esc(cfg.to)}</div>${copyBtn(cfg.to)}</div>`;
+  if(packs.length===1){
+    h+=`<div class="kv"><div><small>Emne</small>${esc(p.s)}</div>${copyBtn(p.s)}</div>
+    <pre>${esc(p.b)}</pre><p class="hint">${p.f.length} billede${p.f.length===1?'':'r'} vedhæftes.</p>`;
+  }else{h+=`<p class="hint">Én mail pr. møbel. Tryk på dem en ad gangen.</p>`}
+  if(share){
+    h+=`<ol class="steps"><li>Tryk Kopiér ved "Til"</li><li>Tryk på knappen og vælg <b>Outlook</b></li><li>Indsæt modtager, tjek emne og send</li></ol>`;
+    h+=packs.map((p,i)=>packs.length===1?`<button class="big" data-share="0">Åbn i Outlook med billeder</button>`:`<button class="mbtn ${sent.has(i)?'done':''}" data-share="${i}"><span>${esc(p.label)}</span><span>${sent.has(i)?'✓ Delt':'Del →'}</span></button>`).join('');
+  }else{
+    h+=`<p class="err">Denne browser kan ikke dele billeder direkte. Mailen åbnes uden billeder – gem billederne og vedhæft dem selv.</p>`;
+    h+=packs.map((p,i)=>`<a class="big" style="display:grid;place-items:center;text-decoration:none" href="mailto:${encodeURIComponent(cfg.to)}?subject=${encodeURIComponent(p.s)}&body=${encodeURIComponent(p.b)}">Åbn mail${packs.length>1?' – '+esc(p.label):''}</a>`).join('');
+    h+=`<button class="sec" data-save="1">Gem alle billeder</button>`;
+  }
+  h+=`<button class="sec" data-close="1">Tilbage</button>`;
+  $('sendBody').innerHTML=h;show('sendDlg');
+}
+$('send').onclick=openSend;
+$('sendBody').addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.close){hide('sendDlg');return}
+  if(t.dataset.copy!==undefined){try{await navigator.clipboard.writeText(t.dataset.copy);toast('Kopieret')}catch(err){toast('Kunne ikke kopiere – markér teksten')}return}
+  if(t.dataset.share!==undefined){
+    const i=+t.dataset.share,p=packs[i];
+    try{await navigator.share({files:p.f,title:p.s,text:p.b});sent.add(i);if(packs.length>1)openSend();else toast('Delt')}
+    catch(err){if(err.name!=='AbortError')toast('Deling fejlede: '+err.message)}
+    return;
+  }
+  if(t.dataset.save){packs.flatMap(p=>p.f).forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()},i*300))}
+});
+
+/* ---- settings ---- */
+function paintTo(){$('toLine').textContent='Til: '+cfg.to}
+$('openSet').onclick=()=>{$('sTo').value=cfg.to;$('sSig').value=cfg.sig;$('sSplit').checked=cfg.split;show('setDlg')};
+$('closeSet').onclick=()=>hide('setDlg');
+$('saveSet').onclick=()=>{cfg.to=$('sTo').value.trim()||DEF.to;cfg.sig=$('sSig').value;cfg.split=$('sSplit').checked;try{localStorage.setItem('rd_cfg',JSON.stringify(cfg))}catch(e){}paintTo();hide('setDlg');toast('Gemt')};
+document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.classList.add('hide')}));
+
+mobs=[newMob()];render();paintTo();
+if(!cfg.sig.trim())setTimeout(()=>{$('openSet').click()},400);
+}
+</script>
+</body>
+</html>
