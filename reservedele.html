@@ -78,7 +78,7 @@ h1{font:600 34px/1 var(--cond);letter-spacing:-.01em;margin:0}
 <section class="sag"><div class="wrap">
   <div class="row">
     <div><label for="sagnr">Sagsnummer</label><input id="sagnr" inputmode="numeric" autocomplete="off" placeholder="fx 248113"></div>
-    <div><label for="kunde">Kunde / butik</label><input id="kunde" autocomplete="off" placeholder="fx Meny Holte"></div>
+    <div><label for="kunde">Kunde / butik</label><input id="kunde" autocomplete="off" list="kundeListe" placeholder="fx Meny Holte"><datalist id="kundeListe"></datalist></div>
   </div>
 </div></section>
 
@@ -137,6 +137,9 @@ pre{white-space:pre-wrap;background:var(--field);border-radius:6px;padding:12px;
 .mbtn.done{border-color:var(--blue);color:var(--blue)}
 .msize{display:block;font-size:14px;font-weight:400;color:var(--mute)}
 .msize.over{color:var(--bad)}
+.tip{font-size:14px;margin:8px 0 0}
+.tip b{font-weight:600;color:var(--ink)}
+.okmsg{color:var(--blue);font-weight:500;margin:16px 0 0}
 .tog{display:flex;gap:12px;align-items:center;font-weight:500;font-size:17px;margin:18px 0}
 .tog input{width:24px;height:24px;flex:none;accent-color:var(--orange)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:6px;padding:3px;gap:3px}
@@ -188,10 +191,11 @@ function ask(t,p,fn){$('askT').textContent=t;$('askP').textContent=p;show('askDl
 
 function newMob(){return{id:++uid,navn:'',plate:[],parts:[],txt:''}}
 
-async function shrink(file){
+/* rating plates keep more pixels so small print stays readable */
+async function shrink(file,max=1600){
   try{
     const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
-    const max=1600,sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+    const sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
     const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
     c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
     const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.8));
@@ -267,7 +271,7 @@ $('list').addEventListener('change',async e=>{
   try{
     for(const[n,f]of fs.entries()){
       lbl.innerHTML=`<b class="spin"></b>Behandler${fs.length>1?` ${n+1}/${fs.length}`:'…'}`;
-      const b=await shrink(f);m[kind].push({blob:b,url:URL.createObjectURL(b)});
+      const b=await shrink(f,kind==='plate'?2400:1600);m[kind].push({blob:b,url:URL.createObjectURL(b)});
     }
   }finally{busy--;renderShots(m,kind);changed(true)}
 });
@@ -282,13 +286,13 @@ function reset(){mobs.forEach(m=>[...m.plate,...m.parts].forEach(b=>URL.revokeOb
 
 /* ---- mail ---- */
 const clean=s=>s.replace(/[^\p{L}\p{N}_-]+/gu,'_').replace(/^_+|_+$/g,'');
-const subject=(n,tot)=>[$('sagnr').value.trim(),$('kunde').value.trim()].filter(Boolean).join(' ')+(tot>1?` (møbel ${n}/${tot})`:'');
+const subject=(n,tot)=>[$('sagnr').value.trim(),$('kunde').value.trim().replace(/\s+/g,' ')].filter(Boolean).join(' ')+(tot>1?` (møbel ${n}/${tot})`:'');
 function mobText(m,i,showNo){
   const head=showNo?`Møbel ${i+1}${m.navn.trim()?' – '+m.navn.trim():''}:`:(m.navn.trim()?`Møbel: ${m.navn.trim()}`:'');
   return [head,m.txt.trim()||'(se billede)'].filter(Boolean).join('\n');
 }
 function body(list,idxs){
-  const sag=$('sagnr').value.trim(),k=$('kunde').value.trim();
+  const sag=$('sagnr').value.trim(),k=$('kunde').value.trim().replace(/\s+/g,' ');
   const intro=`Hej\n\nJeg vil gerne bestille følgende${sag?' til sag '+sag:''}${k?' – '+k:''}:`;
   const parts=list.map((m,j)=>mobText(m,idxs[j],list.length>1||mobs.length>1&&!cfg.split)).join('\n\n');
   const sig=cfg.sig.trim()||'Med venlig hilsen';
@@ -332,8 +336,11 @@ function openSend(){
   }else{h+=`<p class="hint">Én mail pr. møbel. Tryk på dem en ad gangen.</p>`}
   if(packs.some(p=>p.size>BIG))h+=`<p class="err">${packs.length>1?'En af mailene':'Mailen'} er meget stor og kan blive afvist af mailserveren. ${cfg.split||mobs.length<2?'Fjern nogle billeder':'Slå "Én mail pr. møbel" til under ⚙, eller fjern nogle billeder'}.</p>`;
   if(share){
+    const all=packs.every((_,i)=>sent.has(i));
     h+=`<ol class="steps"><li>Tryk på knappen og vælg <b>Outlook</b> (mailadressen kopieres automatisk)</li><li>Tryk i "Til" og vælg <b>Indsæt</b></li><li>Tjek emnet og send</li></ol>`;
-    h+=packs.map((p,i)=>packs.length===1?`<button class="big" data-share="0">Åbn i Outlook med billeder</button>`:`<button class="mbtn ${sent.has(i)?'done':''}" data-share="${i}"><span>${esc(p.label)}<small class="msize${p.size>BIG?' over':''}">${pics(p)}</small></span><span>${sent.has(i)?'✓ Delt':'Del'}</span></button>`).join('');
+    h+=`<p class="hint tip">Står Outlook ikke i rækken? Tryk <b>Mere</b> til sidst i rækken, derefter <b>Rediger</b>, og tilføj Outlook til Favoritter. Så står den først fremover.</p>`;
+    if(all)h+=`<p class="okmsg">${packs.length>1?'Alle mails er delt med Outlook.':'Mailen er delt med Outlook.'} Når du har trykket Send i Outlook, kan du starte en ny bestilling.</p><button class="big" data-new="1">Start ny bestilling</button>`;
+    h+=packs.map((p,i)=>packs.length===1?`<button class="${all?'sec':'big'}" data-share="0">${all?'Del igen':'Åbn i Outlook med billeder'}</button>`:`<button class="mbtn ${sent.has(i)?'done':''}" data-share="${i}"><span>${esc(p.label)}<small class="msize${p.size>BIG?' over':''}">${pics(p)}</small></span><span>${sent.has(i)?'✓ Delt':'Del'}</span></button>`).join('');
   }else{
     h+=`<p class="err">Denne browser kan ikke dele billeder direkte. Mailen åbnes uden billeder – gem billederne og vedhæft dem selv.</p>`;
     h+=packs.map((p,i)=>`<a class="big" style="display:grid;place-items:center;text-decoration:none" href="mailto:${encodeURIComponent(cfg.to)}?subject=${encodeURIComponent(p.s)}&body=${encodeURIComponent(p.b)}">Åbn mail${packs.length>1?' – '+esc(p.label):''}</a>`).join('');
@@ -344,18 +351,30 @@ function openSend(){
 }
 $('send').onclick=openSend;
 $('sendBody').addEventListener('click',async e=>{
+  if(e.target.closest('a.big'))rememberKunde();
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.close){hide('sendDlg');return}
   if(t.dataset.copy!==undefined){try{await navigator.clipboard.writeText(t.dataset.copy);toast('Kopieret')}catch(err){toast('Kunne ikke kopiere – markér teksten')}return}
   if(t.dataset.share!==undefined){
     const i=+t.dataset.share,p=packs[i];
     try{navigator.clipboard.writeText(cfg.to).catch(()=>{})}catch(err){}
-    try{await navigator.share({files:p.f,title:p.s,text:p.s+'\n\n'+p.b});sent.add(i);if(packs.length>1)openSend();else toast('Delt')}
+    try{await navigator.share({files:p.f,title:p.s,text:p.s+'\n\n'+p.b});sent.add(i);rememberKunde();openSend();toast('Delt')}
     catch(err){if(err.name!=='AbortError')toast('Deling fejlede: '+err.message)}
     return;
   }
+  if(t.dataset.new){hide('sendDlg');reset();toast('Klar til en ny bestilling');return}
   if(t.dataset.save){packs.flatMap(p=>p.f).forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)},i*300))}
 });
+
+/* ---- earlier customers: suggested in the Kunde field, newest first, kept on this phone ---- */
+let kunder=[];try{kunder=JSON.parse(localStorage.getItem('rd_kunder')||'[]')}catch(e){}
+function paintKunder(){$('kundeListe').innerHTML=kunder.map(k=>`<option value="${esc(k)}">`).join('')}
+function rememberKunde(){
+  const k=$('kunde').value.trim().replace(/\s+/g,' ');if(!k)return;
+  kunder=[k,...kunder.filter(x=>x.toLowerCase()!==k.toLowerCase())].slice(0,40);
+  try{localStorage.setItem('rd_kunder',JSON.stringify(kunder))}catch(e){}
+  paintKunder();
+}
 
 /* ---- settings ---- */
 function paintTo(){$('toLine').textContent='Til: '+cfg.to}
@@ -377,7 +396,7 @@ $('saveSet').onclick=()=>{cfg.to=$('sTo').value.trim()||DEF.to;cfg.sig=$('sSig')
 document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target!==d)return;if(d.id==='setDlg')closeSettings();else d.classList.add('hide')}));
 
 applyTheme(cfg.theme);
-mobs=[newMob()];render();paintTo();loadDraft();
+mobs=[newMob()];render();paintTo();paintKunder();loadDraft();
 if(!cfg.sig.trim())setTimeout(()=>{$('openSet').click()},400);
 }
 </script>
