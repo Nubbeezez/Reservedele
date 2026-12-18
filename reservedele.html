@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff" id="themeColor">
+<meta name="theme-color" content="#00449e" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Reservedele">
 <title>Reservedele</title>
@@ -13,167 +13,231 @@ try{const t=JSON.parse(localStorage.getItem('rd_cfg')||'{}').theme;if(t==='light
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Colours from the Epta Service logo: charcoal #3C3C3B, orange #DD7400, sphere blue #0D5491, silver greys */
+/* Epta: blue #00449E for the page head and the primary action, light blue #5FC0FF for what is open or chosen,
+   orange #DD7400 only ever means "something is missing". Flat colour areas, Barlow. */
 :root{
   color-scheme:light dark;
-  --bg:light-dark(#ffffff,#232322);
-  --field:light-dark(#f0f0ef,#2e2e2d);
-  --line:light-dark(#d4d4d2,#484846);
-  --ink:light-dark(#3c3c3b,#ececea);
-  --mute:light-dark(#6b6b69,#a8a8a5);
+  --page:light-dark(#e6edf5,#0b1119);
+  --card:light-dark(#ffffff,#18212d);
+  --field:light-dark(#ffffff,#0e151e);
+  --soft:light-dark(#eaf1f9,#253243);
+  --line:light-dark(#cbd6e2,#354356);
+  --edge:light-dark(#748397,#74879f);
+  --ink:light-dark(#1b232e,#eef3f9);
+  --mute:light-dark(#525e6e,#adbaca);
+  --head:light-dark(#00449e,#00357b);
+  --title:light-dark(#00449e,#8fd2ff);
+  --act:light-dark(#00449e,#5fc0ff);
+  --on-act:light-dark(#ffffff,#04234d);
+  --band:light-dark(#5fc0ff,#1c4f8c);
+  --on-band:light-dark(#04234d,#ffffff);
   --orange:#dd7400;
-  --orange-ink:light-dark(#b35c00,#f39a3e);
-  --blue:light-dark(#0d5491,#8db0da);
-  --bad:light-dark(#b3261e,#ff8a80);
-  --cond:'Barlow Semi Condensed',Barlow,system-ui,sans-serif;
+  --on-orange:#1a1a1a;
+  --orange-ink:light-dark(#a35200,#ffab57);
+  --bad:light-dark(#b3261e,#ff9a91);
+  --r:8px;
+  --pad:18px;
 }
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(112px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+h1,h2,h3,h4,p{margin:0}
 button,input,textarea{font:inherit;color:inherit}
-input,textarea{width:100%;font-size:17px;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
-input::placeholder,textarea::placeholder{color:var(--mute);opacity:.75;font-weight:400}
-input:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px var(--blue);background:var(--bg)}
-button:focus-visible,.add:focus-within{outline:3px solid var(--blue);outline-offset:2px}
-textarea{min-height:92px;resize:vertical}
-label{display:block;font-weight:600;font-size:15px;margin:16px 0 6px}
-button{cursor:pointer;border:0;border-radius:6px;min-height:46px;padding:10px 16px;font-weight:600;background:none}
+input,textarea{width:100%;font-size:17px;min-height:50px;padding:11px 12px;border:1px solid var(--edge);border-radius:var(--r);background:var(--field)}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:1;font-weight:400}
+input:focus,textarea:focus{outline:2px solid var(--act);outline-offset:0;border-color:var(--act)}
+textarea{min-height:100px;resize:vertical;field-sizing:content;display:block}
+label,.lab{display:block;font-weight:600;font-size:16px;margin:18px 0 6px}
+button{cursor:pointer;border:0;border-radius:var(--r);min-height:48px;padding:10px 16px;font-weight:600;background:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible,.add:focus-within{outline:3px solid var(--act);outline-offset:2px}
 svg{display:block}
-.wrap{max-width:620px;margin:0 auto;padding:0 18px}
-.hide{display:none!important}
+.wrap{max-width:620px;margin:0 auto;padding:0 max(var(--pad),env(safe-area-inset-right)) 0 max(var(--pad),env(safe-area-inset-left))}
+.block{background:var(--card);margin-bottom:10px}
+.hide,[hidden]{display:none!important}
 .opt{font-weight:400;color:var(--mute)}
-.hint{color:var(--mute);font-size:15px;margin:6px 0 0}
-.err{color:var(--bad);font-weight:600}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hint{color:var(--mute);font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;transition:none!important}}
+
+/* page head: solid Epta blue, white bold title */
+header{background:var(--head);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 8px}
+header button:focus-visible{outline-color:#fff;outline-offset:-2px}
+.mast{display:flex;align-items:center;gap:8px}
+h1{font-size:32px;line-height:1.2;font-weight:700;flex:1}
+#newOrder{border:1px solid #fff;border-radius:24px;min-width:64px}
+.gear{width:48px;padding:0;display:grid;place-items:center;margin-right:-11px}
+.gear svg{width:26px;height:26px}
+.to{display:block;width:100%;text-align:left;font-weight:500;padding:8px 0;min-height:44px;overflow-wrap:anywhere}
+.sag{padding-top:14px;padding-bottom:20px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px;align-items:end}
+.row label{margin-top:0}
+#sagnr,#kunde{font-size:19px;font-weight:600}
+#sagnr::placeholder,#kunde::placeholder{font-weight:400}
+#sagnr{font-variant-numeric:tabular-nums}
+
+/* one piece of furniture or plant = one block. Only one is open; the rest are summary rows */
+.mh{display:flex;align-items:center;gap:12px;width:100%;min-height:70px;padding:10px 0;text-align:left;border-radius:0;font-weight:400}
+.mh:focus-visible{outline-offset:-3px}
+.mt{flex:1}
+.mt h2{font-size:20px;line-height:1.25;font-weight:700;color:var(--title);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt h2 span{font-weight:500}
+.ms{display:block;font-size:15px;font-weight:400;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{flex:none;font-weight:600;font-size:16px;color:var(--mute)}
+.st.stop{color:var(--orange-ink)}
+.st.ok{color:var(--title)}
+.chev{flex:none;width:20px;height:20px;transition:transform .15s}
+[aria-expanded=true]>.chev{transform:rotate(180deg)}
+.mob.open .mhead{position:sticky;top:0;z-index:2;background:var(--band);color:var(--on-band);padding-top:env(safe-area-inset-top)}
+.mob.open .mh{min-height:54px;padding:6px 0}
+.mob.open .mh h2,.mob.open .mh .st{color:inherit}
+.mob.open .mh .st.stop{background:var(--orange);color:var(--on-orange);padding:4px 10px;border-radius:4px}
+.mob.open .mh:focus-visible{outline-color:currentColor}
+.mob.open .mb{padding-bottom:18px}
+
+
+@media (max-width:350px){.w2 input{font-size:16px}}
+.sec,.acts button{border:1px solid var(--act);color:var(--act)}
+.more{display:block;color:var(--act);text-align:left;padding:8px 0;margin-top:6px;line-height:1.3}
+.take{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px}
+.take .ic{width:26px;height:26px}
+.del{color:var(--bad);font-weight:600;padding:8px 0;min-width:48px}
+
+/* photo slots: label and camera button on one line, pictures below */
+.slots,.tail{border-top:1px solid var(--line);margin:0 calc(var(--pad)*-1);padding:0 var(--pad)}
+.slots{margin-top:20px}
+.slot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;padding:10px 0}
+.slots .slot+.slot{border-top:1px solid var(--line)}
+.slot .lab{flex:1;margin:0;line-height:1.25}
+.lab small{display:block;font-size:15px;color:var(--orange-ink)}
+.shots{display:contents}
+.thumbs{order:3;width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:10px}
+.shot{position:relative;aspect-ratio:1;border-radius:4px;overflow:hidden;background:var(--soft)}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot button{position:absolute;top:0;right:0;min-height:44px;width:44px;padding:0;border-radius:0 0 0 var(--r);background:#04234d;color:#fff;font-size:17px}
+.shot button:focus-visible{outline-offset:-4px;outline-color:#fff}
+.slot .add{position:relative;flex:none;margin:0;min-height:50px;padding:8px 14px 8px 11px;border-radius:var(--r);border:1px solid var(--act);color:var(--act);display:flex;align-items:center;font-size:16px;cursor:pointer}
+.add:active{background:var(--soft)}
+.add span{display:flex;align-items:center;gap:8px}
+.add .ic{width:26px;height:26px}
+.add input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;pointer-events:none}
+.add.busy{pointer-events:none}
+.spin{width:20px;height:20px;border:3px solid var(--line);border-top-color:var(--act);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.plus{display:block;width:100%;background:var(--card);border:1px solid var(--act);color:var(--act);min-height:54px;margin:14px 0 20px}
+.plus:active{background:var(--soft)}
+.foot{padding-top:8px;padding-bottom:24px}
+
+/* bottom bar: what is missing to the left, send to the right */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--card);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px}
+.next{text-align:left;padding:4px 0;line-height:1.25;min-height:56px}
+.next b{display:block;font-size:20px;line-height:1.2;font-weight:700}
+.next.stop b{color:var(--orange-ink)}
+.next span{font-weight:500;font-size:16px;text-decoration:underline;text-underline-offset:3px}
+.next:disabled{color:var(--title);cursor:default}
+.next:disabled span{display:none}
+.next:disabled b{font-size:17px;font-weight:600}
+.send,.big{background:var(--act);color:var(--on-act);font-size:18px;font-weight:600;min-height:56px;border:1px solid var(--act)}
+.send:active,.big:active{filter:brightness(.88)}
+.send.wait{background:none;color:var(--act)}
+
+.dlg{position:fixed;inset:0;background:#030a14b3;display:grid;align-items:end;z-index:9}
+.sheet{background:var(--card);border-radius:12px 12px 0 0;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;outline:none;padding-top:22px}
+.sheet h2{font-size:27px;line-height:1.2;font-weight:500;color:var(--title);margin:0 0 8px}
+.sheet h3{font-size:18px;line-height:1.3;font-weight:600;margin:20px 0 8px}
+.acts{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);margin:18px calc(var(--pad)*-1) 0;padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.acts>:only-child{grid-column:1/-1}
+.acts .big{color:var(--on-act)}
+a.big,a.sec{display:grid;place-items:center;text-align:center;text-decoration:none;border-radius:var(--r);padding:8px 14px;font-weight:600;min-height:56px}
+.sec{width:100%;margin-top:10px}
+.go{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line);border-radius:0;font-weight:400;line-height:1.4}
+.go:first-child{border-top:1px solid var(--line)}
+.go>span{flex:1}
+.go b{display:block;font-size:18px;font-weight:600}
+.go .chev{transform:rotate(-90deg);color:var(--act)}
+.list{margin-top:14px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;min-height:64px}
+.kv small{display:block;color:var(--mute);font-size:15px;font-weight:400}
+.kv div{overflow-wrap:anywhere;font-weight:600}
+.cp{color:var(--act);padding:8px 0 8px 12px}
+.warn{border-left:6px solid var(--orange);padding:2px 0 2px 12px;margin:12px 0}
+.prev{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.5 Barlow,system-ui,sans-serif;background:var(--soft);padding:14px var(--pad);margin:0 calc(var(--pad)*-1)}
+.steps{margin:0;padding-left:22px}
+.steps li{margin-bottom:4px}
+.steps b,.tip b{font-weight:600;color:var(--ink)}
+.tip{margin-top:10px}
+.mbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:1px solid var(--act);margin-top:8px;text-align:left;min-height:60px}
+.mbtn>span:last-child{color:var(--act)}
+.mbtn.done{border-color:var(--line);background:var(--soft)}
+.msize{display:block;font-size:15px;font-weight:400;color:var(--mute)}
+.msize.over{color:var(--bad)}
+.tog{display:flex;gap:12px;align-items:center;font-weight:500;font-size:17px;margin:12px 0 0;min-height:48px}
+.tog input{width:26px;height:26px;min-height:0;flex:none;margin:0;accent-color:var(--act)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--edge);border-radius:var(--r);overflow:hidden}
+.seg input{position:absolute;opacity:0;pointer-events:none;width:1px;min-height:0;height:1px}
+.seg label{margin:0;min-height:50px;display:grid;place-items:center;font-weight:500;cursor:pointer}
+.seg label+input+label{border-left:1px solid var(--edge)}
+.seg input:checked+label{background:var(--band);color:var(--on-band);font-weight:600}
+.seg input:focus-visible+label{outline:3px solid var(--act);outline-offset:-4px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:90vw;background:var(--ink);color:var(--card);padding:12px 16px;border-radius:var(--r);font-weight:600;z-index:10;text-align:center}
+/* Reservedele: missing is only a reminder. The same orange edge marks the field or photo slot that is still empty */
+input.miss,textarea.miss{box-shadow:inset 5px 0 0 var(--orange)}
+@media (max-width:350px){h1{font-size:27px}}
+.slot{position:relative}
+.slot.miss::before{content:"";position:absolute;left:calc(var(--pad)*-1);top:0;bottom:0;width:6px;background:var(--orange)}
 </style>
 </head>
 <body>
-
-<style>
-/* header echoes the logo: dark word, a thin rule, orange line beneath */
-header{padding:calc(14px + env(safe-area-inset-top)) 0 0}
-.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
-h1{font:600 34px/1 var(--cond);letter-spacing:-.01em;margin:0}
-.to{font-size:16px;color:var(--orange-ink);margin:5px 0 0;overflow-wrap:anywhere}
-.gear{width:46px;padding:0;display:grid;place-items:center;color:var(--mute);margin-bottom:-4px}
-.gear svg{width:24px;height:24px}
-</style>
+<div id="page">
 <header><div class="wrap">
   <div class="mast">
     <h1>Reservedele</h1>
-    <button class="gear" id="openSet" aria-label="Indstillinger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button id="newOrder">Ny</button>
+    <button class="gear" id="openSet" aria-label="Indstillinger"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
-  <p class="to" id="toLine">Til: spareparts@epta-denmark.com</p>
+  <button class="to" id="toLine"></button>
 </div></header>
-
-<style>
-.sag{padding:8px 0 4px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px}
-#sagnr{font:600 24px/1.2 var(--cond);font-variant-numeric:tabular-nums;letter-spacing:.02em;padding:9px 12px}
-#kunde{font:500 20px/1.3 var(--cond);padding:11px 12px}
-</style>
-<section class="sag"><div class="wrap">
-  <div class="row">
+<main>
+  <div class="block"><div class="wrap sag"><div class="row">
     <div><label for="sagnr">Sagsnummer</label><input id="sagnr" inputmode="numeric" autocomplete="off" placeholder="fx 248113"></div>
     <div><label for="kunde">Kunde / butik</label><input id="kunde" autocomplete="off" list="kundeListe" placeholder="fx Meny Holte"><datalist id="kundeListe"></datalist></div>
-  </div>
-</div></section>
-
-<style>
-/* each furniture item is a section of the order, opened by a heavy rule */
-.mob{border-top:2px solid var(--ink);margin-top:26px;padding-top:4px}
-.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mhead h2{font:600 24px/1.2 var(--cond);margin:8px 0 0}
-.del{color:var(--bad);font-weight:500;padding:8px 4px 8px 12px}
-.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
-.shot{position:relative;aspect-ratio:1;border-radius:4px;overflow:hidden;background:var(--field)}
-.shot img{width:100%;height:100%;object-fit:cover;display:block}
-.shot button{position:absolute;top:4px;right:4px;min-height:34px;width:34px;padding:0;border-radius:50%;background:#3c3c3bd9;color:#fff;font-size:15px}
-.add{position:relative;margin:0;aspect-ratio:1;border-radius:4px;background:var(--field);border:1px solid var(--line);display:grid;place-items:center;text-align:center;font-weight:500;font-size:14px;color:var(--mute);cursor:pointer;padding:6px;line-height:1.25}
-.add:active{background:var(--line)}
-.add .ic{display:block;width:30px;height:30px;margin:0 auto 6px;color:var(--ink)}
-.add input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.add.busy{pointer-events:none;color:var(--ink)}
-.spin{display:block;width:26px;height:26px;margin:0 auto 8px;border:3px solid var(--line);border-top-color:var(--orange);border-radius:50%;animation:spin .9s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.plus{width:100%;border:1px solid var(--ink);margin:28px 0 14px;font-size:17px}
-.plus:active{background:var(--field)}
-</style>
-<main class="wrap">
+  </div></div></div>
   <div id="list"></div>
-  <button class="plus" id="addMob">Tilføj møbel</button>
-  <p class="hint">Billederne bliver gjort mindre, så mailen ikke bliver for stor. Bestillingen gemmes kun her på telefonen, indtil du trykker Ny. Intet sendes, før du selv trykker Send.</p>
+  <div class="wrap"><button class="plus" id="addMob">Tilføj møbel</button></div>
+  <div class="wrap foot"><p class="hint">Bestillingen gemmes kun her på telefonen, indtil du trykker Ny. Intet sendes, før du selv trykker Send. Billederne gøres mindre, så mailen ikke bliver for stor.</p></div>
 </main>
-
-<style>
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
-.bar .wrap{display:flex;gap:10px}
-.send{flex:1;background:var(--orange);color:#fff;font-size:19px;font-weight:600;min-height:54px}
-.send:active,.big:active{filter:brightness(.92)}
-.reset{border:1px solid var(--line);min-width:72px}
-</style>
 <div class="bar"><div class="wrap">
-  <button class="reset" id="newOrder">Ny</button>
-  <button class="send" id="send">Send som mail</button>
+  <button class="next" id="next"><b id="nextN"></b><span>Vis næste</span></button>
+  <button class="send wait" id="send">Send som mail</button>
 </div></div>
+</div>
 
-<style>
-.dlg{position:fixed;inset:0;background:#0009;display:grid;align-items:end;z-index:9}
-.sheet{background:var(--bg);border-radius:12px 12px 0 0;max-height:92vh;overflow:auto;padding:22px 0 calc(20px + env(safe-area-inset-bottom))}
-.sheet h3{font:600 28px/1.15 var(--cond);margin:0 0 8px}
-.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;margin:0}
-.kv small{display:block;color:var(--mute);font-size:14px}
-.kv div{overflow-wrap:anywhere;font-weight:500}
-.cp{border:1px solid var(--line);font-size:15px;font-weight:500}
-pre{white-space:pre-wrap;background:var(--field);border-radius:6px;padding:12px;font:15px/1.45 Barlow,sans-serif;margin:12px 0 8px;max-height:200px;overflow:auto}
-.big{width:100%;background:var(--orange);color:#fff;min-height:54px;font-size:19px;margin-top:12px}
-.sec{width:100%;border:1px solid var(--line);margin-top:8px}
-.steps{margin:12px 0 4px;padding-left:22px;color:var(--mute);font-size:15px}
-.steps b{color:var(--ink);font-weight:600}
-.mbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:1px solid var(--line);margin-top:8px;text-align:left;padding:10px 14px}
-.mbtn.done{border-color:var(--blue);color:var(--blue)}
-.msize{display:block;font-size:14px;font-weight:400;color:var(--mute)}
-.msize.over{color:var(--bad)}
-.tip{font-size:14px;margin:8px 0 0}
-.tip b{font-weight:600;color:var(--ink)}
-.okmsg{color:var(--blue);font-weight:500;margin:16px 0 0}
-.tog{display:flex;gap:12px;align-items:center;font-weight:500;font-size:17px;margin:18px 0}
-.tog input{width:24px;height:24px;flex:none;accent-color:var(--orange)}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:6px;padding:3px;gap:3px}
-.seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label{margin:0;min-height:42px;display:grid;place-items:center;border-radius:4px;font-weight:500;font-size:16px;cursor:pointer;color:var(--mute)}
-.seg input:checked+label{background:var(--ink);color:var(--bg)}
-.seg input:focus-visible+label{outline:3px solid var(--blue);outline-offset:1px}
-.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-weight:500;z-index:10;max-width:90vw;text-align:center}
-</style>
+<div class="dlg hide" id="sendDlg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sendT" tabindex="-1"><div class="wrap" id="sendBody"></div></div></div>
 
-<div class="dlg hide" id="sendDlg"><div class="sheet"><div class="wrap" id="sendBody"></div></div></div>
-
-<div class="dlg hide" id="setDlg"><div class="sheet"><div class="wrap">
-  <h3>Indstillinger</h3>
+<div class="dlg hide" id="setDlg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setT" tabindex="-1"><div class="wrap">
+  <h2 id="setT">Indstillinger</h2>
   <p class="hint">Gemmes kun på denne telefon.</p>
   <label for="sTo">Send til</label><input id="sTo" type="email" autocomplete="off">
   <label for="sSig">Din signatur</label><textarea id="sSig" placeholder="Med venlig hilsen&#10;Navn&#10;Servicetekniker, EPTA Denmark&#10;Tlf. ..."></textarea>
   <label class="tog"><input type="checkbox" id="sSplit"> Én mail pr. møbel</label>
-  <label id="themeL">Udseende</label>
+  <p class="lab" id="themeL">Udseende</p>
   <div class="seg" role="radiogroup" aria-labelledby="themeL">
     <input type="radio" name="theme" id="thAuto" value="auto"><label for="thAuto">Automatisk</label>
     <input type="radio" name="theme" id="thLight" value="light"><label for="thLight">Lyst</label>
     <input type="radio" name="theme" id="thDark" value="dark"><label for="thDark">Mørkt</label>
   </div>
-  <button class="big" id="saveSet">Gem</button>
-  <button class="sec" id="closeSet">Luk</button>
+  <div class="acts"><button id="closeSet">Luk</button><button class="big" id="saveSet">Gem</button></div>
 </div></div></div>
 
-<div class="dlg hide" id="askDlg"><div class="sheet"><div class="wrap">
-  <h3 id="askT"></h3><p class="hint" id="askP"></p>
-  <button class="big" id="askYes">Ja</button><button class="sec" id="askNo">Annullér</button>
+<div class="dlg hide" id="askDlg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="askT" tabindex="-1"><div class="wrap">
+  <h2 id="askT"></h2><p id="askP"></p>
+  <div class="acts"><button id="askNo">Annullér</button><button class="big" id="askYes">Ja</button></div>
 </div></div></div>
 
-<div class="toast hide" id="toast"></div>
+<div class="toast hide" id="toast" role="status"></div>
 
 <script>
 {
@@ -181,15 +245,24 @@ const $=id=>document.getElementById(id);
 const DEF={to:'spareparts@epta-denmark.com',sig:'',split:false,theme:'auto'};
 let cfg=Object.assign({},DEF);
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('rd_cfg')||'{}'))}catch(e){}
-let mobs=[];let uid=0;let sent=new Set();
+let mobs=[];let uid=0;let cur=0; /* cur = id of the open card */
+let sent=new Set();
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hide'),2600)};
-const show=id=>$(id).classList.remove('hide');const hide=id=>$(id).classList.add('hide');
+/* dialogs: the page behind is inert, and focus goes back where it came from */
+let back=null;
+const show=id=>{if($(id).classList.contains('hide')){back=document.activeElement;$(id).classList.remove('hide');$('page').inert=true}const s=$(id).querySelector('.sheet');s.scrollTop=0;s.focus({preventScroll:true})};
+const hide=id=>{$(id).classList.add('hide');if(!document.querySelector('.dlg:not(.hide)')){$('page').inert=false;if(back&&back.isConnected)back.focus({preventScroll:true})}};
+const put=(id,h)=>{const el=$(id);if(el&&el._h!==h){el._h=h;el.innerHTML=h}return el}; /* only touch the DOM when the text changes */
+const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
+const CAM='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const glide=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
 
 function ask(t,p,fn){$('askT').textContent=t;$('askP').textContent=p;show('askDlg');$('askYes').onclick=()=>{hide('askDlg');fn()};$('askNo').onclick=()=>hide('askDlg')}
 
-function newMob(){return{id:++uid,navn:'',plate:[],parts:[],txt:''}}
+const newMob=()=>({id:++uid,navn:'',plate:[],parts:[],txt:''});
+const allShots=m=>[...m.plate,...m.parts];
 
 /* rating plates keep more pixels so small print stays readable */
 async function shrink(file,max=1600){
@@ -203,32 +276,90 @@ async function shrink(file,max=1600){
   }catch(e){return file}
 }
 
-const KIND={plate:['Mærkeplade','Tag billede'],parts:['Reservedel','Billede af del']};
+const KIND={plate:['Mærkeplade','Tag billede'],parts:['Billeder af delene','Tag billede']};
 function shotsHTML(m,kind){
   const arr=m[kind],[label,sub]=KIND[kind];
-  return arr.map((b,i)=>`<div class="shot"><img src="${b.url}" alt="${label} ${i+1}"><button data-rm="${m.id}|${kind}|${i}" aria-label="Fjern billede">✕</button></div>`).join('')+
-  `<label class="add"><input type="file" accept="image/*" multiple data-up="${m.id}|${kind}"><span>${CAM}${sub}</span></label>`;
+  return (arr.length?`<div class="thumbs">${arr.map((b,i)=>`<div class="shot"><img src="${b.url}" alt="${label} ${i+1}"><button data-rm="${m.id}|${kind}|${i}" aria-label="Fjern billede ${i+1}">✕</button></div>`).join('')}</div>`:'')+
+  `<label class="add"><input type="file" accept="image/*" multiple id="up${m.id}${kind}" data-up="${m.id}|${kind}" aria-label="${sub}: ${label}"><span>${CAM}${sub}</span></label>`;
 }
-const CAM='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const slot=(m,k)=>`<div class="slot" id="sl${m.id}${k}"><p class="lab" id="lb${m.id}${k}"></p><div class="shots" id="s${m.id}${k}">${shotsHTML(m,k)}</div></div>`;
 
 function render(){
-  $('list').innerHTML=mobs.map((m,i)=>`
-  <article class="mob">
-    <div class="mhead"><h2>Møbel ${i+1}</h2>${mobs.length>1?`<button class="del" data-del="${m.id}">Fjern</button>`:''}</div>
-    <label for="n${m.id}">Møbel / placering <span class="opt">(valgfri)</span></label>
-    <input id="n${m.id}" data-f="${m.id}|navn" value="${esc(m.navn)}" placeholder="fx Frost 2, kølereol mejeri">
-    <label>Mærkeplade</label>
-    <div class="shots" id="s${m.id}plate">${shotsHTML(m,'plate')}</div>
-    <label>Det der skal bestilles</label>
-    <div class="shots" id="s${m.id}parts">${shotsHTML(m,'parts')}</div>
-    <label for="t${m.id}">Beskrivelse</label>
-    <textarea id="t${m.id}" data-f="${m.id}|txt" placeholder="fx 2 stk. ventilatormotor, 1 stk. dørpakning til venstre dør">${esc(m.txt)}</textarea>
-  </article>`).join('');
+  const many=mobs.length>1;
+  if(!many||!mobs.some(m=>m.id===cur))cur=mobs[mobs.length-1].id;
+  $('list').innerHTML=mobs.map(m=>{
+    const h=`<span class="mt"><h2 id="hd${m.id}"></h2><span class="ms" id="hs${m.id}"></span></span><span class="st" id="hc${m.id}"></span>`;
+    return `
+  <article class="mob block" id="m${m.id}" data-id="${m.id}">
+    <div class="mhead"><div class="wrap">${many?`<button class="mh" id="mh${m.id}" data-card="${m.id}" aria-controls="mb${m.id}">${h}${CHEV}</button>`:`<div class="mh">${h}</div>`}</div></div>
+    <div class="mb wrap" id="mb${m.id}">
+      <label for="n${m.id}">Møbel / placering <span class="opt">(valgfri)</span></label>
+      <input id="n${m.id}" data-f="${m.id}|navn" value="${esc(m.navn)}" autocomplete="off" placeholder="fx Frost 2, kølereol mejeri">
+      <label for="t${m.id}">Hvad skal bestilles?</label>
+      <textarea id="t${m.id}" data-f="${m.id}|txt" placeholder="fx 2 stk. ventilatormotor, 1 stk. dørpakning til venstre dør">${esc(m.txt)}</textarea>
+      <div class="slots">${slot(m,'parts')}${slot(m,'plate')}</div>
+      ${many?`<div class="tail"><button class="del" data-del="${m.id}">Fjern dette møbel</button></div>`:''}
+    </div>
+  </article>`}).join('');
+  paintAll();
 }
 const find=id=>mobs.find(m=>m.id==id);
 
-/* only redraw one photo grid, so a field being typed in keeps focus and keyboard */
-function renderShots(m,kind){const el=$(`s${m.id}${kind}`);if(el)el.innerHTML=shotsHTML(m,kind)}
+/* only redraw one photo slot, so a field being typed in keeps focus and keyboard */
+function renderShots(m,kind){const el=$(`s${m.id}${kind}`);if(el)el.innerHTML=shotsHTML(m,kind);paintAll()}
+
+/* ---- what is missing: only ever a reminder, sending is always possible ----
+   t = text, to = id of the field to jump to, id = the møbel (0 = the case itself) */
+function todo(){
+  const a=[],add=(id,t,to)=>a.push({id,t,to});
+  if(!$('sagnr').value.trim())add(0,'sagsnummer','sagnr');
+  if(!$('kunde').value.trim())add(0,'kunde','kunde');
+  mobs.forEach(m=>{
+    if(!m.parts.length&&!m.txt.trim())add(m.id,'hvad der skal bestilles','t'+m.id);
+    if(!m.plate.length)add(m.id,'billede af mærkeplade',`up${m.id}plate`);
+  });
+  return a;
+}
+const started=m=>!!(m.navn.trim()||m.txt.trim()||allShots(m).length);
+
+/* everything that only shows status. Never redraws a field, so it is safe to call while typing */
+function paintAll(){
+  const t=todo(),any=mobs.some(started),many=mobs.length>1;
+  const begun=any||!!$('sagnr').value.trim()||!!$('kunde').value.trim();
+  ['sagnr','kunde'].forEach(k=>$(k).classList.toggle('miss',begun&&!$(k).value.trim()));
+  mobs.forEach((m,i)=>{
+    if(!$('m'+m.id))return;
+    const open=cur===m.id,on=started(m),n=t.filter(x=>x.id===m.id).length,np=m.parts.length;
+    $('m'+m.id).classList.toggle('open',open);$('mb'+m.id).hidden=!open;
+    if(many)$('mh'+m.id).setAttribute('aria-expanded',open);
+    put('hd'+m.id,`Møbel ${i+1}${m.navn.trim()?` <span>${esc(m.navn.trim())}</span>`:''}`);
+    put('hs'+m.id,open?'':esc(m.txt.trim()||(np?`${np} billede${np===1?'':'r'} af delene`:'Intet skrevet endnu')));
+    put('hc'+m.id,!on?'':n?'Mangler '+n:'Klar').className='st '+(!on?'':n?'stop':'ok');
+    /* one orange edge per missing thing: the description (a photo will do instead) and the plate */
+    const noTxt=on&&!np&&!m.txt.trim(),noPlate=on&&!m.plate.length;
+    $('t'+m.id).classList.toggle('miss',noTxt);$(`sl${m.id}plate`).classList.toggle('miss',noPlate);
+    put(`lb${m.id}parts`,KIND.parts[0]+(noTxt?'<small>Skriv ovenfor, eller tag billede</small>':''));
+    put(`lb${m.id}plate`,KIND.plate[0]+(noPlate?'<small>Mangler</small>':''));
+  });
+  put('nextN',t.length?'Mangler '+t.length:'Alt er udfyldt');
+  $('next').disabled=!t.length;$('next').classList.toggle('stop',begun&&!!t.length);
+  $('send').classList.toggle('wait',!any);
+}
+
+let lastTo='';
+function jump(to){
+  const el=$(to);if(!el)return;lastTo=to;
+  const art=el.closest('.mob');if(art){cur=find(art.dataset.id).id;paintAll()}
+  el.focus({preventScroll:true});
+  (el.closest('.slot')||el).scrollIntoView({block:'center',behavior:glide()});
+}
+/* next missing item after the last one shown, then round again, so one that has to wait does not hold up the rest */
+function jumpNext(){
+  const t=todo().map(x=>({...x,el:$(x.to)})).filter(x=>x.el);if(!t.length)return;
+  const l=$(lastTo);jump(((l&&t.find(x=>l.compareDocumentPosition(x.el)&4))||t[0]).to);
+}
+/* fold things above the finger without moving what was tapped */
+function steady(el,fn){const y=el.getBoundingClientRect().top;fn();scrollBy({top:el.getBoundingClientRect().top-y,behavior:'instant'})}
 
 /* ---- draft (IndexedDB): survives reloads, cleared by "Ny" ---- */
 let dbP=null;
@@ -242,26 +373,32 @@ function saveDraft(){
   const d={sagnr:$('sagnr').value,kunde:$('kunde').value,mobs:mobs.map(m=>({id:m.id,navn:m.navn,txt:m.txt,plate:m.plate.map(b=>b.blob),parts:m.parts.map(b=>b.blob)}))};
   idb('readwrite',s=>s.put(d,'draft')).catch(()=>{if(!warned){warned=true;toast('Kladden kunne ikke gemmes på telefonen')}});
 }
-function clearDraft(){clearTimeout(saveT);idb('readwrite',s=>s.delete('draft')).catch(()=>{})}
+function clearDraft(){clearTimeout(saveT);saveT=0;idb('readwrite',s=>s.delete('draft')).catch(()=>{})}
 async function loadDraft(){
   let d;try{d=await idb('readonly',s=>s.get('draft'))}catch(e){}
   ready=true;
-  if(!d||!d.mobs||!d.mobs.length)return;
   if(touched){saveDraft();return} /* user already started before the draft loaded */
-  const has=d.sagnr||d.kunde||d.mobs.some(m=>m.navn||m.txt||m.plate.length||m.parts.length);if(!has)return;
-  const wrap=b=>({blob:b,url:URL.createObjectURL(b)});
-  mobs=d.mobs.map(m=>({id:m.id,navn:m.navn||'',txt:m.txt||'',plate:m.plate.map(wrap),parts:m.parts.map(wrap)}));
-  uid=Math.max(...mobs.map(m=>m.id));$('sagnr').value=d.sagnr||'';$('kunde').value=d.kunde||'';
-  render();toast('Din bestilling er gendannet');
+  try{
+    if(!d||!d.mobs||!d.mobs.length)return;
+    if(!(d.sagnr||d.kunde||d.mobs.some(m=>m.navn||m.txt||(m.plate||[]).length||(m.parts||[]).length)))return;
+    const wrap=a=>(a||[]).filter(b=>b instanceof Blob).map(b=>({blob:b,url:URL.createObjectURL(b)}));
+    mobs=d.mobs.map(m=>({...newMob(),navn:String(m.navn||''),txt:String(m.txt||''),plate:wrap(m.plate),parts:wrap(m.parts)}));
+    $('sagnr').value=d.sagnr||'';$('kunde').value=d.kunde||'';
+    const first=todo().find(x=>x.id);cur=first?first.id:mobs[0].id; /* open the first unfinished one */
+    render();toast('Din bestilling er gendannet');
+  }catch(e){mobs=[newMob()];render()} /* a draft in an unknown format must not stop the page */
 }
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
-/* any change: earlier "✓ Delt" marks are stale, and the draft is saved */
+/* any change: earlier "Delt" marks are stale, and the draft is saved */
 let touched=false;
 function changed(now){touched=true;sent.clear();clearTimeout(saveT);if(now)saveDraft();else saveT=setTimeout(saveDraft,500)}
-document.addEventListener('input',e=>{if(e.target.closest('main,.sag'))changed()});
+document.addEventListener('input',e=>{
+  if(!e.target.closest('main'))return;
+  const f=e.target.dataset.f;if(f){const[id,k]=f.split('|');find(id)[k]=e.target.value}
+  paintAll();changed();
+});
 addEventListener('pagehide',()=>{if(saveT)saveDraft()});
-$('list').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const[id,k]=f.split('|');find(id)[k]=e.target.value});
 let busy=0;
 $('list').addEventListener('change',async e=>{
   const u=e.target.dataset.up;if(!u)return;const[id,kind]=u.split('|');const m=find(id);
@@ -276,43 +413,43 @@ $('list').addEventListener('change',async e=>{
   }finally{busy--;renderShots(m,kind);changed(true)}
 });
 $('list').addEventListener('click',e=>{
-  const rm=e.target.dataset.rm,del=e.target.dataset.del;
-  if(rm){e.preventDefault();const[id,kind,i]=rm.split('|');const m=find(id);URL.revokeObjectURL(m[kind][i].url);m[kind].splice(i,1);renderShots(m,kind);changed(true)}
-  if(del){ask('Fjern møbel?','Billeder og tekst for dette møbel slettes.',()=>{const m=find(del);[...m.plate,...m.parts].forEach(b=>URL.revokeObjectURL(b.url));mobs=mobs.filter(m=>m.id!=del);render();changed(true)})}
+  const b=e.target.closest('button');if(!b)return;
+  const{rm,del,card}=b.dataset;
+  if(card)steady(b,()=>{cur=cur==card?0:+card;paintAll()});
+  if(rm){const[id,kind,i]=rm.split('|');const m=find(id);URL.revokeObjectURL(m[kind][i].url);m[kind].splice(i,1);renderShots(m,kind);changed(true)}
+  if(del)ask('Fjern møbel?','Billeder og tekst for dette møbel slettes.',()=>{const m=find(del);allShots(m).forEach(b=>URL.revokeObjectURL(b.url));mobs=mobs.filter(m=>m.id!=del);render();changed(true)});
 });
-$('addMob').onclick=()=>{mobs.push(newMob());render();changed(true);setTimeout(()=>document.querySelectorAll('.mob')[mobs.length-1].scrollIntoView({behavior:'smooth'}),50)};
-$('newOrder').onclick=()=>ask('Start ny bestilling?','Sagsnummer, kunde og alle billeder ryddes.',reset);
-function reset(){mobs.forEach(m=>[...m.plate,...m.parts].forEach(b=>URL.revokeObjectURL(b.url)));mobs=[newMob()];$('sagnr').value='';$('kunde').value='';sent.clear();clearDraft();render();scrollTo(0,0)}
+$('next').onclick=jumpNext;
+$('addMob').onclick=()=>{const m=newMob();mobs.push(m);cur=m.id;render();changed(true);setTimeout(()=>$('m'+m.id).scrollIntoView({behavior:glide()}),50)};
+$('newOrder').onclick=()=>ask('Start ny bestilling?','Sagsnummer, kunde, tekst og alle billeder ryddes.',reset);
+function reset(){mobs.forEach(m=>allShots(m).forEach(b=>URL.revokeObjectURL(b.url)));mobs=[newMob()];lastTo='';$('sagnr').value='';$('kunde').value='';sent.clear();clearDraft();render();scrollTo(0,0)}
 
 /* ---- mail ---- */
 const clean=s=>s.replace(/[^\p{L}\p{N}_-]+/gu,'_').replace(/^_+|_+$/g,'');
+const name=(m,i)=>`Møbel ${i+1}${m.navn.trim()?' – '+m.navn.trim():''}`;
 const subject=(n,tot)=>[$('sagnr').value.trim(),$('kunde').value.trim().replace(/\s+/g,' ')].filter(Boolean).join(' ')+(tot>1?` (møbel ${n}/${tot})`:'');
+const picLine=m=>{const a=[['mærkeplade',m.plate.length],['dele',m.parts.length]].filter(x=>x[1]).map(([t,n])=>t+(n>1?` (${n})`:''));return a.length?'Billeder: '+a.join(', '):''};
 function mobText(m,i,showNo){
-  const head=showNo?`Møbel ${i+1}${m.navn.trim()?' – '+m.navn.trim():''}:`:(m.navn.trim()?`Møbel: ${m.navn.trim()}`:'');
-  return [head,m.txt.trim()||'(se billede)'].filter(Boolean).join('\n');
+  const head=showNo?name(m,i)+':':(m.navn.trim()?`Møbel: ${m.navn.trim()}`:'');
+  return [head,m.txt.trim()||(m.parts.length?'(se billede)':'(ikke beskrevet)'),picLine(m)].filter(Boolean).join('\n');
 }
 function body(list,idxs){
   const sag=$('sagnr').value.trim(),k=$('kunde').value.trim().replace(/\s+/g,' ');
   const intro=`Hej\n\nJeg vil gerne bestille følgende${sag?' til sag '+sag:''}${k?' – '+k:''}:`;
   const parts=list.map((m,j)=>mobText(m,idxs[j],list.length>1||mobs.length>1&&!cfg.split)).join('\n\n');
   const sig=cfg.sig.trim()||'Med venlig hilsen';
-  return `${intro}\n\n${parts}\n\nBilleder af mærkeplade og reservedele er vedhæftet.\n\n${sig}`;
+  return `${intro}\n\n${parts}${list.some(m=>allShots(m).length)?'\n\nBilleder er vedhæftet.':''}\n\n${sig}`;
 }
 function files(list,idxs){
-  const sag=clean($('sagnr').value.trim()||'sag');const out=[];
+  const sag=clean($('sagnr').value.trim())||'sag';const out=[];
   list.forEach((m,j)=>{const n=idxs[j]+1;
     m.plate.forEach((b,i)=>out.push(new File([b.blob],`${sag}_mobel${n}_maerkeplade${m.plate.length>1?'_'+(i+1):''}.jpg`,{type:'image/jpeg'})));
     m.parts.forEach((b,i)=>out.push(new File([b.blob],`${sag}_mobel${n}_del${i+1}.jpg`,{type:'image/jpeg'})));
   });return out;
 }
-function check(){
-  const p=[];if(!$('sagnr').value.trim())p.push('sagsnummer');if(!$('kunde').value.trim())p.push('kunde');
-  mobs.forEach((m,i)=>{if(!m.plate.length)p.push(`mærkeplade på møbel ${i+1}`);if(!m.parts.length&&!m.txt.trim())p.push(`hvad der skal bestilles på møbel ${i+1}`)});
-  return p;
-}
 const canFiles=()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]})}catch(e){return false}};
 
-function copyBtn(v){return `<button class="cp" data-copy="${esc(v)}">Kopiér</button>`}
+function copyBtn(v,what){return `<button class="cp" data-copy="${esc(v)}" aria-label="Kopiér ${what}">Kopiér</button>`}
 function packView(list,idxs,label){
   const s=subject(idxs[0]+1,cfg.split?mobs.length:1),b=body(list,idxs),f=files(list,idxs);
   return {s,b,f,label,size:f.reduce((a,x)=>a+x.size,0)};
@@ -322,43 +459,49 @@ const BIG=15*1024*1024;
 const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' kB':(n/1048576).toFixed(1).replace('.',',')+' MB';
 const pics=p=>p.f.length?`${p.f.length} billede${p.f.length===1?'':'r'}, ${mb(p.size)}`:'Ingen billeder';
 let packs=[];
+const mailLink=(p,c,t)=>`<a class="${c}" href="mailto:${encodeURIComponent(cfg.to)}?subject=${encodeURIComponent(p.s)}&body=${encodeURIComponent(p.b)}">${t}</a>`;
+/* missing items as one line per møbel, each a way straight to the first field */
+function missList(){
+  const t=todo(),cap=s=>s[0].toUpperCase()+s.slice(1);
+  const g=[[0,'Sagen'],...mobs.map((m,i)=>[m.id,name(m,i)])].map(([id,h])=>[h,t.filter(x=>x.id===id)]).filter(x=>x[1].length);
+  return g.length?`<div class="list">${g.map(([h,l])=>`<button class="go" data-go="${l[0].to}"><span><b>${esc(h)}</b>${esc(cap(l.map(x=>x.t).join(' og ')))}</span>${CHEV}</button>`).join('')}</div>`:'';
+}
 function openSend(){
-  if(busy){toast('Vent et øjeblik – billederne behandles');return}
-  const miss=check();
-  packs=cfg.split&&mobs.length>1?mobs.map((m,i)=>packView([m],[i],`Møbel ${i+1}${m.navn.trim()?' – '+m.navn.trim():''}`)):[packView(mobs,mobs.map((_,i)=>i),'Hele bestillingen')];
+  if(busy){toast('Vent et øjeblik, billederne behandles');return}
+  packs=cfg.split&&mobs.length>1?mobs.map((m,i)=>packView([m],[i],name(m,i))):[packView(mobs,mobs.map((_,i)=>i),'Hele bestillingen')];
   const p=packs[0],share=canFiles();
-  let h=`<h3>Klar til at sende</h3>`;
-  if(miss.length)h+=`<p class="err">Mangler: ${esc(miss.join(', '))}. Du kan godt sende alligevel.</p>`;
-  h+=`<div class="kv"><div><small>Til</small>${esc(cfg.to)}</div>${copyBtn(cfg.to)}</div>`;
-  if(packs.length===1){
-    h+=`<div class="kv"><div><small>Emne</small>${esc(p.s)}</div>${copyBtn(p.s)}</div>
-    <pre>${esc(p.b)}</pre><p class="hint">${p.f.length?pics(p)+' vedhæftes.':'Ingen billeder vedhæftet.'}</p>`;
-  }else{h+=`<p class="hint">Én mail pr. møbel. Tryk på dem en ad gangen.</p>`}
-  if(packs.some(p=>p.size>BIG))h+=`<p class="err">${packs.length>1?'En af mailene':'Mailen'} er meget stor og kan blive afvist af mailserveren. ${cfg.split||mobs.length<2?'Fjern nogle billeder':'Slå "Én mail pr. møbel" til under ⚙, eller fjern nogle billeder'}.</p>`;
+  const done=packs.every((_,i)=>sent.has(i)),one=packs.length===1,miss=done?'':missList();
+  let h=`<h2 id="sendT">${done?'Delt med Outlook':miss?'Der mangler noget':'Klar til at sende'}</h2>`;
+  if(done)h+=`<p>Når du har trykket Send i Outlook, kan du starte en ny bestilling.</p>`;
+  if(miss)h+=`<p>Tryk på en linje for at udfylde den. Du kan godt sende alligevel.</p>${miss}<h3>Mailen</h3>`;
+  h+=`<div class="kv"><div><small>Til</small>${esc(cfg.to)}</div>${copyBtn(cfg.to,'modtager')}</div>`;
+  if(one)h+=`<div class="kv"><div><small>Emne</small>${esc(p.s)||'Intet emne'}</div>${p.s?copyBtn(p.s,'emne'):''}</div><div class="kv"><div><small>Vedhæftet</small>${pics(p)}</div></div>`;
+  if(packs.some(p=>p.size>BIG))h+=`<p class="warn">${one?'Mailen':'En af mailene'} er meget stor og kan blive afvist af mailserveren. ${cfg.split||mobs.length<2?'Fjern nogle billeder':'Slå "Én mail pr. møbel" til under Indstillinger, eller fjern nogle billeder'}.</p>`;
+  if(!one)h+=`<h3>Én mail pr. møbel. ${share?'Del':'Åbn'} dem en ad gangen</h3>`;
   if(share){
-    const all=packs.every((_,i)=>sent.has(i));
-    h+=`<ol class="steps"><li>Tryk på knappen og vælg <b>Outlook</b> (mailadressen kopieres automatisk)</li><li>Tryk i "Til" og vælg <b>Indsæt</b></li><li>Tjek emnet og send</li></ol>`;
-    h+=`<p class="hint tip">Står Outlook ikke i rækken? Tryk <b>Mere</b> til sidst i rækken, derefter <b>Rediger</b>, og tilføj Outlook til Favoritter. Så står den først fremover.</p>`;
-    if(all)h+=`<p class="okmsg">${packs.length>1?'Alle mails er delt med Outlook.':'Mailen er delt med Outlook.'} Når du har trykket Send i Outlook, kan du starte en ny bestilling.</p><button class="big" data-new="1">Start ny bestilling</button>`;
-    h+=packs.map((p,i)=>packs.length===1?`<button class="${all?'sec':'big'}" data-share="0">${all?'Del igen':'Åbn i Outlook med billeder'}</button>`:`<button class="mbtn ${sent.has(i)?'done':''}" data-share="${i}"><span>${esc(p.label)}<small class="msize${p.size>BIG?' over':''}">${pics(p)}</small></span><span>${sent.has(i)?'✓ Delt':'Del'}</span></button>`).join('');
+    if(!one)h+=packs.map((p,i)=>`<button class="mbtn ${sent.has(i)?'done':''}" data-share="${i}"><span>${esc(p.label)}<small class="msize${p.size>BIG?' over':''}">${pics(p)}</small></span><span>${sent.has(i)?'Delt':'Del'}</span></button>`).join('');
+    if(!done)h+=`<h3>Sådan gør du</h3><ol class="steps"><li>Tryk på ${one?'den blå knap':'Del'}, og vælg <b>Outlook</b>. Mailadressen kopieres automatisk.</li><li>Tryk i "Til", og vælg <b>Indsæt</b>.</li><li>Tjek emnet, og send.</li></ol><p class="hint tip">Står Outlook ikke i rækken? Tryk <b>Mere</b> til sidst i rækken, derefter <b>Rediger</b>, og tilføj Outlook til Favoritter. Så står den først fremover.</p>`;
   }else{
-    h+=`<p class="err">Denne browser kan ikke dele billeder direkte. Mailen åbnes uden billeder – gem billederne og vedhæft dem selv.</p>`;
-    h+=packs.map((p,i)=>`<a class="big" style="display:grid;place-items:center;text-decoration:none" href="mailto:${encodeURIComponent(cfg.to)}?subject=${encodeURIComponent(p.s)}&body=${encodeURIComponent(p.b)}">Åbn mail${packs.length>1?' – '+esc(p.label):''}</a>`).join('');
-    h+=`<button class="sec" data-save="1">Gem alle billeder</button>`;
+    h+=`<p class="warn">Denne browser kan ikke dele billeder direkte. Mailen åbnes uden billeder. Gem billederne, og vedhæft dem selv.</p>`;
+    if(!one)h+=packs.map(p=>mailLink(p,'sec',esc(p.label))).join('');
+    if(packs.some(p=>p.f.length))h+=`<button class="sec" data-save="1">Gem alle billeder</button>`;
   }
-  h+=`<button class="sec" data-close="1">Tilbage</button>`;
+  h+=packs.map(p=>`<h3>${one?'Det står der i mailen':esc(p.label)}</h3><pre class="prev">${esc(p.b)}</pre>`).join('');
+  if(done&&one)h+=`<button class="sec" data-share="0">Del igen</button>`;
+  h+=`<div class="acts"><button data-close="1">Tilbage</button>${done?`<button class="big" data-new="1">Start ny bestilling</button>`:!one?'':share?`<button class="big" data-share="0">Åbn i Outlook</button>`:mailLink(p,'big','Åbn mail')}</div>`;
   $('sendBody').innerHTML=h;show('sendDlg');
 }
 $('send').onclick=openSend;
 $('sendBody').addEventListener('click',async e=>{
-  if(e.target.closest('a.big'))rememberKunde();
+  if(e.target.closest('a'))rememberKunde();
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.close){hide('sendDlg');return}
-  if(t.dataset.copy!==undefined){try{await navigator.clipboard.writeText(t.dataset.copy);toast('Kopieret')}catch(err){toast('Kunne ikke kopiere – markér teksten')}return}
+  if(t.dataset.go){back=null;hide('sendDlg');jump(t.dataset.go);return}
+  if(t.dataset.copy!==undefined){try{await navigator.clipboard.writeText(t.dataset.copy);toast('Kopieret')}catch(err){toast('Kunne ikke kopiere. Markér teksten i stedet')}return}
   if(t.dataset.share!==undefined){
     const i=+t.dataset.share,p=packs[i];
     try{navigator.clipboard.writeText(cfg.to).catch(()=>{})}catch(err){}
-    try{await navigator.share({files:p.f,title:p.s,text:p.s+'\n\n'+p.b});sent.add(i);rememberKunde();openSend();toast('Delt')}
+    try{await navigator.share({files:p.f,title:p.s,text:[p.s,p.b].filter(Boolean).join('\n\n')});sent.add(i);rememberKunde();openSend();toast('Delt')}
     catch(err){if(err.name!=='AbortError')toast('Deling fejlede: '+err.message)}
     return;
   }
@@ -384,20 +527,24 @@ function applyTheme(t){
   const r=document.documentElement;
   if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme;
   const dark=t==='dark'||(t!=='light'&&darkMQ.matches);
-  $('themeColor').content=dark?'#232322':'#ffffff';
+  $('themeColor').content=dark?'#00357b':'#00449e';
 }
 darkMQ.addEventListener?.('change',()=>applyTheme(cfg.theme));
 const pickedTheme=()=>(document.querySelector('[name=theme]:checked')||{}).value||'auto';
 document.querySelectorAll('[name=theme]').forEach(r=>r.addEventListener('change',()=>applyTheme(pickedTheme())));
 function closeSettings(){applyTheme(cfg.theme);hide('setDlg')}
-$('openSet').onclick=()=>{$('sTo').value=cfg.to;$('sSig').value=cfg.sig;$('sSplit').checked=cfg.split;($(({light:'thLight',dark:'thDark'})[cfg.theme]||'thAuto')).checked=true;show('setDlg')};
+function openSettings(){$('sTo').value=cfg.to;$('sSig').value=cfg.sig;$('sSplit').checked=cfg.split;($(({light:'thLight',dark:'thDark'})[cfg.theme]||'thAuto')).checked=true;show('setDlg')}
+$('openSet').onclick=$('toLine').onclick=openSettings;
 $('closeSet').onclick=closeSettings;
-$('saveSet').onclick=()=>{cfg.to=$('sTo').value.trim()||DEF.to;cfg.sig=$('sSig').value;cfg.split=$('sSplit').checked;cfg.theme=pickedTheme();try{localStorage.setItem('rd_cfg',JSON.stringify(cfg))}catch(e){}paintTo();applyTheme(cfg.theme);hide('setDlg');toast('Gemt')};
-document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target!==d)return;if(d.id==='setDlg')closeSettings();else d.classList.add('hide')}));
+$('saveSet').onclick=()=>{const was=cfg.to+cfg.split;cfg.to=$('sTo').value.trim()||DEF.to;cfg.sig=$('sSig').value;cfg.split=$('sSplit').checked;cfg.theme=pickedTheme();try{localStorage.setItem('rd_cfg',JSON.stringify(cfg))}catch(e){}if(was!==cfg.to+cfg.split)sent.clear();paintTo();applyTheme(cfg.theme);hide('setDlg');toast('Gemt')};
+const closeDlg=d=>{if(d.id==='setDlg')closeSettings();else hide(d.id)};
+document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)closeDlg(d)}));
+addEventListener('keydown',e=>{const d=e.key==='Escape'&&document.querySelector('.dlg:not(.hide)');if(d)closeDlg(d)});
 
 applyTheme(cfg.theme);
 mobs=[newMob()];render();paintTo();paintKunder();loadDraft();
-if(!cfg.sig.trim())setTimeout(()=>{$('openSet').click()},400);
+/* first visit: ask for the signature, unless the user has already begun typing */
+if(!cfg.sig.trim())setTimeout(()=>{if(!touched&&!document.activeElement.closest('input,textarea'))openSettings()},400);
 }
 </script>
 </body>
